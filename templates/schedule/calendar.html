@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}排班日历 - 海上钻井平台人员调度系统{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>排班日历 - {{ year }}年{{ month }}月</h2>
+        <div>
+            <a href="{{ url_for('schedule.generate') }}" class="btn btn-primary">
+                <i class="bi bi-calendar-plus"></i> 生成排班
+            </a>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-body">
+            <!-- 月份导航 -->
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <a href="{{ url_for('schedule.calendar', year=year-1 if month==1 else year, month=12 if month==1 else month-1) }}" 
+                   class="btn btn-secondary">&laquo; 上月</a>
+                <h4>{{ year }}年{{ month }}月</h4>
+                <a href="{{ url_for('schedule.calendar', year=year+1 if month==12 else year, month=1 if month==12 else month+1) }}" 
+                   class="btn btn-secondary">下月 &raquo;</a>
+            </div>
+            
+            <!-- 日历表格 -->
+            <div class="table-responsive">
+                <table class="table table-bordered">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>周日</th>
+                            <th>周一</th>
+                            <th>周二</th>
+                            <th>周三</th>
+                            <th>周四</th>
+                            <th>周五</th>
+                            <th>周六</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% set first_day = datetime(year, month, 1) %}
+                        {% set start_offset = first_day.weekday() + 1 if first_day.weekday() != 6 else 0 %}
+                        
+                        {% for week in range(0, 6) %}
+                        <tr style="height: 120px;">
+                            {% for day in range(0, 7) %}
+                                {% set date_num = week * 7 + day - start_offset + 1 %}
+                                {% set current_date = datetime(year, month, 1) + timedelta(days=date_num-1) if date_num > 0 and date_num <= 31 else none %}
+                                
+                                <td class="{% if current_date and current_date.date() == datetime.now().date() %}table-primary{% endif %}">
+                                    {% if current_date and current_date.month == month %}
+                                        <div class="fw-bold">{{ current_date.day }}</div>
+                                        <div class="small">
+                                            {% for schedule in schedules %}
+                                                {% if schedule.date == current_date.date() %}
+                                                    <div class="badge {% if schedule.shift_type == '白班' %}bg-warning{% elif schedule.shift_type == '夜班' %}bg-dark{% else %}bg-secondary{% endif %}">
+                                                        {{ schedule.person.name }} - {{ schedule.shift_type }}
+                                                    </div>
+                                                {% endif %}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block scripts %}
+<script>
+    // 导出排班表
+    function exportSchedule() {
+        window.location.href = "{{ url_for('report.schedule_export', year=year, month=month) }}";
+    }
+</script>
+{% endblock %}
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}证书到期提醒 - 海上钻井平台人员调度系统{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h2 class="mb-4">证书到期提醒</h2>
+    
+    {% if expiring_certs %}
+    <div class="alert alert-warning">
+        <h5 class="alert-heading">
+            <i class="bi bi-exclamation-triangle"></i> 
+            即将到期证书（30天内）
+        </h5>
+        <table class="table table-sm table-warning">
+            <thead>
+                <tr>
+                    <th>姓名</th>
+                    <th>证书类型</th>
+                    <th>证书编号</th>
+                    <th>到期日期</th>
+                    <th>剩余天数</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cert in expiring_certs %}
+                <tr>
+                    <td>{{ cert.person.name }}</td>
+                    <td>{{ cert.cert_type }}</td>
+                    <td>{{ cert.cert_number }}</td>
+                    <td>{{ cert.expiry_date.strftime('%Y-%m-%d') }}</td>
+                    <td>
+                        {% set days_left = (cert.expiry_date - datetime.now().date()).days %}
+                        <span class="badge bg-warning">{{ days_left }} 天</span>
+                    </td>
+                    <td>
+                        <a href="{{ url_for('person.view_person', id=cert.person.id) }}" 
+                           class="btn btn-sm btn-info">
+                            查看人员
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+    
+    {% if expired_certs %}
+    <div class="alert alert-danger">
+        <h5 class="alert-heading">
+            <i class="bi bi-x-circle"></i> 
+            已过期证书
+        </h5>
+        <table class="table table-sm table-danger">
+            <thead>
+                <tr>
+                    <th>姓名</th>
+                    <th>证书类型</th>
+                    <th>证书编号</th>
+                    <th>到期日期</th>
+                    <th>过期天数</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cert in expired_certs %}
+                <tr>
+                    <td>{{ cert.person.name }}</td>
+                    <td>{{ cert.cert_type }}</td>
+                    <td>{{ cert.cert_number }}</td>
+                    <td>{{ cert.expiry_date.strftime('%Y-%m-%d') }}</td>
+                    <td>
+                        {% set days_expired = (datetime.now().date() - cert.expiry_date).days %}
+                        <span class="badge bg-danger">{{ days_expired }} 天前</span>
+                    </td>
+                    <td>
+                        <a href="{{ url_for('person.view_person', id=cert.person.id) }}" 
+                           class="btn btn-sm btn-info">
+                            查看人员
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+    
+    {% if not expiring_certs and not expired_certs %}
+    <div class="alert alert-success">
+        <i class="bi bi-check-circle"></i>
+        <strong>太好了！</strong> 所有证书都在有效期内。
+    </div>
+    {% endif %}
+    
+    <a href="{{ url_for('report.attendance') }}" class="btn btn-secondary">返回报表</a>
+</div>
+
+{% block scripts %}
+<script>
+    // 页面加载时显示提醒
+    document.addEventListener('DOMContentLoaded', function() {
+        {% if expiring_certs %}
+        alert('警告：有 {{ expiring_certs|length }} 个证书即将在30天内到期！');
+        {% endif %}
+        
+        {% if expired_certs %}
+        alert('严重：有 {{ expired_certs|length }} 个证书已经过期！');
+        {% endif %}
+    });
+</script>
+{% endblock %}
+{% endblock %}

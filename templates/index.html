@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}首页 - 海上钻井平台人员调度系统{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 class="h2 mb-4">欢迎使用海上钻井平台人员调度系统</h1>
+    
+    <div class="row">
+        <div class="col-md-3 mb-4">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <h5 class="card-title">在岗人员</h5>
+                    <p class="card-text display-4">42</p>
+                    <p class="text-muted">人</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-4">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <h5 class="card-title">本月排班</h5>
+                    <p class="card-text display-4">1,260</p>
+                    <p class="text-muted">班次</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-4">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <h5 class="card-title">证书即将到期</h5>
+                    <p class="card-text display-4 text-warning">5</p>
+                    <p class="text-muted">份</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-4">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <h5 class="card-title">合规率</h5>
+                    <p class="card-text display-4 text-success">98%</p>
+                    <p class="text-muted">本月</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">快速操作</h5>
+                </div>
+                <div class="card-body">
+                    <a href="{{ url_for('person.add_person') }}" class="btn btn-primary mb-2 me-2">
+                        <i class="bi bi-person-plus"></i> 添加人员
+                    </a>
+                    <a href="{{ url_for('schedule.generate') }}" class="btn btn-success mb-2 me-2">
+                        <i class="bi bi-calendar-plus"></i> 生成排班
+                    </a>
+                    <a href="{{ url_for('report.attendance') }}" class="btn btn-info mb-2">
+                        <i class="bi bi-file-earmark-bar-chart"></i> 查看报表
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">系统通知</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="bi bi-exclamation-triangle text-warning"></i>
+                            <strong>证书到期提醒：</strong>张三的BOSIET证书将于30天后到期
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-info-circle text-info"></i>
+                            <strong>排班提醒：</strong>7月份的排班表尚未生成
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success"></i>
+                            <strong>系统更新：</strong>排班算法已优化，合规性提升
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

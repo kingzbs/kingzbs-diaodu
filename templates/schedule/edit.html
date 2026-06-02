@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}编辑排班 - 海上钻井平台人员调度系统{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h2 class="mb-4">编辑排班</h2>
+    
+    <div class="card">
+        <div class="card-body">
+            <form method="POST">
+                <div class="mb-3">
+                    <label for="person" class="form-label">人员</label>
+                    <input type="text" class="form-control" value="{{ schedule.person.name }}" disabled>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="date" class="form-label">日期</label>
+                    <input type="date" class="form-control" value="{{ schedule.date.strftime('%Y-%m-%d') }}" disabled>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="shift_type" class="form-label">班次 *</label>
+                    <select class="form-select" id="shift_type" name="shift_type" required>
+                        <option value="白班" {% if schedule.shift_type == '白班' %}selected{% endif %}>白班</option>
+                        <option value="夜班" {% if schedule.shift_type == '夜班' %}selected{% endif %}>夜班</option>
+                        <option value="值班" {% if schedule.shift_type == '值班' %}selected{% endif %}>值班</option>
+                        <option value="休息" {% if schedule.shift_type == '休息' %}selected{% endif %}>休息</option>
+                    </select>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="position" class="form-label">岗位</label>
+                    <input type="text" class="form-control" id="position" name="position" 
+                          value="{{ schedule.position }}">
+                </div>
+                
+                <div class="mb-3">
+                    <label for="notes" class="form-label">备注</label>
+                    <textarea class="form-control" id="notes" name="notes" rows="3">{{ schedule.notes or '' }}</textarea>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">保存</button>
+                <a href="{{ url_for('schedule.calendar') }}" class="btn btn-secondary">取消</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}添加证书 - 海上钻井平台人员调度系统{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h2 class="mb-4">为 {{ person.name }} 添加证书</h2>
+    
+    <div class="card">
+        <div class="card-body">
+            <form method="POST">
+                <div class="mb-3">
+                    <label for="cert_type" class="form-label">证书类型 *</label>
+                    <select class="form-select" id="cert_type" name="cert_type" required>
+                        <option value="">请选择证书类型</option>
+                        <option value="BOSIET">BOSIET（基本海上安全应急培训）</option>
+                        <option value="HUET">HUET（直升机水下逃生培训）</option>
+                        <option value="MIST">MIST（海上安全培训）</option>
+                        <option value="OGT">OGT（海上准入培训）</option>
+                        <option value="其他">其他</option>
+                    </select>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="cert_number" class="form-label">证书编号 *</label>
+                    <input type="text" class="form-control" id="cert_number" name="cert_number" required>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="issue_date" class="form-label">发证日期 *</label>
+                    <input type="date" class="form-control" id="issue_date" name="issue_date" required>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="expiry_date" class="form-label">到期日期 *</label>
+                    <input type="date" class="form-control" id="expiry_date" name="expiry_date" required>
+                    <div class="form-text">注意：BOSIET、HUET等证书通常有效期为4年</div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">提交</button>
+                <a href="{{ url_for('person.view_person', id=person.id) }}" class="btn btn-secondary">取消</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

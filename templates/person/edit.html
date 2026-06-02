@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}编辑人员 - 海上钻井平台人员调度系统{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h2 class="mb-4">编辑人员信息</h2>
+    
+    <div class="card">
+        <div class="card-body">
+            <form method="POST">
+                <div class="mb-3">
+                    <label for="name" class="form-label">姓名 *</label>
+                    <input type="text" class="form-control" id="name" name="name" 
+                          value="{{ person.name }}" required>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="employee_id" class="form-label">工号 *</label>
+                    <input type="text" class="form-control" id="employee_id" name="employee_id" 
+                          value="{{ person.employee_id }}" required>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="position" class="form-label">职位 *</label>
+                    <select class="form-select" id="position" name="position" required>
+                        <option value="钻井班长" {% if person.position == '钻井班长' %}selected{% endif %}>钻井班长</option>
+                        <option value="钻井工" {% if person.position == '钻井工' %}selected{% endif %}>钻井工</option>
+                        <option value="工程师" {% if person.position == '工程师' %}selected{% endif %}>工程师</option>
+                        <option value="安全员" {% if person.position == '安全员' %}selected{% endif %}>安全员</option>
+                        <option value="电工" {% if person.position == '电工' %}selected{% endif %}>电工</option>
+                        <option value="机械师" {% if person.position == '机械师' %}selected{% endif %}>机械师</option>
+                        <option value="厨师" {% if person.position == '厨师' %}selected{% endif %}>厨师</option>
+                        <option value="医生" {% if person.position == '医生' %}selected{% endif %}>医生</option>
+                    </select>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="phone" class="form-label">电话</label>
+                    <input type="tel" class="form-control" id="phone" name="phone" 
+                          value="{{ person.phone }}">
+                </div>
+                
+                <div class="mb-3">
+                    <label for="email" class="form-label">邮箱</label>
+                    <input type="email" class="form-control" id="email" name="email" 
+                          value="{{ person.email }}">
+                </div>
+                
+                <div class="mb-3">
+                    <label for="status" class="form-label">状态</label>
+                    <select class="form-select" id="status" name="status">
+                        <option value="在岗" {% if person.status == '在岗' %}selected{% endif %}>在岗</option>
+                        <option value="休假" {% if person.status == '休假' %}selected{% endif %}>休假</option>
+                        <option value="离职" {% if person.status == '离职' %}selected{% endif %}>离职</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">保存</button>
+                <a href="{{ url_for('person.list_persons') }}" class="btn btn-secondary">取消</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

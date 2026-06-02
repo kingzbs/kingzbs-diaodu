@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}个人排班 - 海上钻井平台人员调度系统{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>{{ person.name }} 的排班记录</h2>
+        <a href="{{ url_for('schedule.calendar') }}" class="btn btn-secondary">
+            返回日历
+        </a>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">人员信息</h5>
+        </div>
+        <div class="card-body">
+            <table class="table table-borderless">
+                <tr>
+                    <td class="fw-bold">姓名：</td>
+                    <td>{{ person.name }}</td>
+                    <td class="fw-bold">工号：</td>
+                    <td>{{ person.employee_id }}</td>
+                </tr>
+                <tr>
+                    <td class="fw-bold">职位：</td>
+                    <td>{{ person.position }}</td>
+                    <td class="fw-bold">状态：</td>
+                    <td>
+                        <span class="badge bg-success">{{ person.status }}</span>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+    
+    <div class="card mt-4">
+        <div class="card-header">
+            <h5 class="mb-0">排班记录</h5>
+        </div>
+        <div class="card-body">
+            {% if schedules %}
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>日期</th>
+                        <th>班次</th>
+                        <th>岗位</th>
+                        <th>备注</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for schedule in schedules %}
+                    <tr>
+                        <td>{{ schedule.date.strftime('%Y-%m-%d') }}</td>
+                        <td>
+                                {{ schedule.shift_type }}
+                            </span>
+                        </td>
+                        <td>{{ schedule.position }}</td>
+                        <td>{{ schedule.notes or '-' }}</td>
+                        <td>
+                            <a href="{{ url_for('schedule.edit_schedule', id=schedule.id) }}" 
+                               class="btn btn-sm btn-warning">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="text-muted">暂无排班记录</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

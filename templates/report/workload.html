@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}工作负荷分析 - 海上钻井平台人员调度系统{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h2 class="mb-4">工作负荷分析（最近30天）</h2>
+    
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">人员工作负荷统计</h5>
+            <button onclick="window.print()" class="btn btn-sm btn-secondary">
+                <i class="bi bi-printer"></i> 打印
+            </button>
+        </div>
+        <div class="card-body">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>姓名</th>
+                        <th>工号</th>
+                        <th>职位</th>
+                        <th>白班数</th>
+                        <th>夜班数</th>
+                        <th>值班数</th>
+                        <th>总班次数</th>
+                        <th>负荷评估</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for data in workload_data %}
+                    <tr>
+                        <td>{{ data.person.name }}</td>
+                        <td>{{ data.person.employee_id }}</td>
+                        <td>{{ data.person.position }}</td>
+                        <td>
+                            <span class="badge bg-warning">{{ data.day_shifts }}</span>
+                        </td>
+                        <td>
+                            <span class="badge bg-dark">{{ data.night_shifts }}</span>
+                        </td>
+                        <td>
+                            <span class="badge bg-info">{{ data.duty_shifts }}</span>
+                        </td>
+                        <td>
+                            <strong>{{ data.total_shifts }}</strong>
+                        </td>
+                        <td>
+                            {% set max_shifts = 30 %}
+                            {% set load_percent = (data.total_shifts / max_shifts * 100) %}
+                            
+                            {% if load_percent > 80 %}
+                                <span class="badge bg-danger">过高</span>
+                            {% elif load_percent > 60 %}
+                                <span class="badge bg-warning">偏高</span>
+                            {% elif load_percent > 40 %}
+                                <span class="badge bg-primary">正常</span>
+                            {% else %}
+                                <span class="badge bg-success">偏低</span>
+                            {% endif %}
+                            
+                            <div class="progress mt-1" style="height: 5px;">
+                                <div class="progress-bar {% if load_percent > 80 %}bg-danger{% elif load_percent > 60 %}bg-warning{% else %}bg-success{% endif %}" 
+                                     role="progressbar" 
+                                     style="width: {{ load_percent }}%;">
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">负荷分布</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="workloadChart" width="400" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">建议与提醒</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        {% for data in workload_data %}
+                            {% if data.total_shifts > 20 %}
+                            <li class="mb-2">
+                                <i class="bi bi-exclamation-triangle text-warning"></i>
+                                <strong>{{ data.person.name }}</strong> 的工作量偏高（{{ data.total_shifts }} 班次），建议适当调整
+                            </li>
+                            {% endif %}
+                            
+                            {% if data.night_shifts > 10 %}
+                            <li class="mb-2">
+                                <i class="bi bi-moon text-info"></i>
+                                <strong>{{ data.person.name }}</strong> 夜班次数较多（{{ data.night_shifts }} 次），注意身体健康
+                            </li>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success"></i>
+                            建议：白班与夜班比例保持在 1:1 到 2:1 之间
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success"></i>
+                            建议：每人每月总班次数不超过 22 次
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // 工作负荷图表
+        const ctx = document.getElementById('workloadChart').getContext('2d');
+        const chart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: [{% for data in workload_data %}'{{ data.person.name }}',{% endfor %}],
+                datasets: [{
+                    label: '总班次数',
+                    data: [{% for data in workload_data %}{{ data.total_shifts }},{% endfor %}],
+                    backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 30
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}
+{% endblock %}
